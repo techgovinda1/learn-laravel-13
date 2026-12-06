@@ -6,6 +6,8 @@
     <h2>{{ $task->title }}</h2>
 
     <dl>
+        <dt>Owner</dt>
+        <dd>{{ $task->user?->name ?? 'Unassigned' }}</dd>
         <dt>Description</dt>
         <dd>{{ $task->description ?? 'Not specified' }}</dd>
         <dt>Status</dt>

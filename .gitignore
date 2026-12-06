@@ -89,3 +89,5 @@
 **/*.bak
 **/*.swp
 **/*~
+
+/task-manager-auth

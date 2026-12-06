@@ -11,9 +11,9 @@ use Illuminate\Http\Response;
 
 class TaskController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $tasks = Task::query()->latest()->orderByDesc('id')->get();
+        $tasks = $request->user()->tasks()->latest()->orderByDesc('id')->get();
 
         return view('tasks.index', compact('tasks'));
     }
@@ -30,7 +30,7 @@ class TaskController extends Controller
 
     public function store(StoreTaskRequest $request): RedirectResponse
     {
-        Task::create($request->validated());
+        $request->user()->tasks()->create($request->validated());
 
         return redirect()->route('tasks.index')->with('success', 'Task created.');
     }

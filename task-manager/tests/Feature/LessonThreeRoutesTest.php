@@ -40,7 +40,7 @@ class LessonThreeRoutesTest extends TestCase
 
     public function test_task_list_displays_database_tasks(): void
     {
-        $task = Task::factory()->create(['title' => 'Practice Eloquent', 'priority' => 'High']);
+        $task = Task::factory()->for(auth()->user())->create(['title' => 'Practice Eloquent', 'priority' => 'High']);
 
         $this->get('/tasks')
             ->assertOk()
@@ -67,6 +67,7 @@ class LessonThreeRoutesTest extends TestCase
         ])->assertRedirectToRoute('tasks.index')->assertSessionHas('success', 'Task created.');
 
         $task = Task::where('title', 'Learn Laravel')->firstOrFail();
+        $this->assertDatabaseHas('tasks', ['id' => $task->id, 'user_id' => auth()->id()]);
         $this->get(route('tasks.show', $task))->assertOk()->assertSee($task->title);
         $this->get(route('tasks.edit', $task))->assertOk()->assertSee($task->title);
 
@@ -101,7 +102,7 @@ class LessonThreeRoutesTest extends TestCase
 
     public function test_invalid_edit_preserves_submitted_input_and_existing_task(): void
     {
-        $task = Task::factory()->create(['title' => 'Original title']);
+        $task = Task::factory()->for(auth()->user())->create(['title' => 'Original title']);
         $editUrl = route('tasks.edit', $task);
 
         $this->from($editUrl)->put(route('tasks.update', $task), [
@@ -124,6 +125,18 @@ class LessonThreeRoutesTest extends TestCase
             'title' => 'Original title',
             'status' => 'Pending',
         ]);
+    }
+
+    public function test_other_users_tasks_are_hidden_from_every_task_route(): void
+    {
+        $foreignTask = Task::factory()->create(['title' => 'Another user private task']);
+        $this->get(route('tasks.index'))->assertOk()->assertDontSee($foreignTask->title);
+        $this->get(route('tasks.show', $foreignTask))->assertNotFound();
+        $this->get(route('tasks.edit', $foreignTask))->assertNotFound();
+        $this->put(route('tasks.update', $foreignTask))->assertNotFound();
+        $this->delete(route('tasks.destroy', $foreignTask))->assertNotFound();
+
+        $this->assertDatabaseHas('tasks', ['id' => $foreignTask->id, 'title' => $foreignTask->title]);
     }
 
     public function test_task_links_render_the_named_route_urls(): void
