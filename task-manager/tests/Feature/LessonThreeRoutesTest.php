@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\Task;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class LessonThreeRoutesTest extends TestCase
 {
+    use RefreshDatabase;
+
     #[TestWith(['GET', '/', 'Task Management System'])]
     #[TestWith(['GET', '/hello', 'Hello from Laravel!'])]
     #[TestWith(['GET', '/about', 'About Our Application'])]
@@ -30,14 +34,16 @@ class LessonThreeRoutesTest extends TestCase
         $this->get('/tasks/abc')->assertNotFound();
     }
 
-    public function test_task_list_displays_five_sample_tasks(): void
+    public function test_task_list_displays_database_tasks(): void
     {
+        $task = Task::factory()->create(['title' => 'Practice Eloquent', 'priority' => 'High']);
+
         $this->get('/tasks')
             ->assertOk()
             ->assertViewIs('tasks.index')
-            ->assertViewHas('tasks', fn (array $tasks): bool => count($tasks) === 5)
-            ->assertSee('Learn Laravel Routing')
-            ->assertSee(route('tasks.show', 5));
+            ->assertSee('Practice Eloquent')
+            ->assertSee('Priority: High')
+            ->assertSee(route('tasks.show', $task->id));
     }
 
     public function test_create_form_posts_to_the_named_task_route(): void

@@ -8,9 +8,10 @@
     <div class="task-grid">
         @forelse ($tasks as $task)
             <x-task-card
-                :title="$task['title']"
-                :status="$task['status']"
-                :url="route('tasks.show', $task['id'])"
+                :title="$task->title"
+                :status="$task->status"
+                :priority="$task->priority"
+                :url="route('tasks.show', $task->id)"
             />
         @empty
             <p>No tasks available.</p>

@@ -1,4 +1,4 @@
-@props(['title', 'status', 'url'])
+@props(['title', 'status', 'priority', 'url'])
 
 <article {{ $attributes->class(['task-card']) }}>
     <h3>{{ $title }}</h3>
@@ -11,5 +11,6 @@
         <p class="status">{{ $status }}</p>
     @endif
 
+    <p>Priority: {{ $priority }}</p>
     <a href="{{ $url }}" aria-label="View task: {{ $title }}">View Task</a>
 </article>

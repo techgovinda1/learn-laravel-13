@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Task;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -10,13 +11,7 @@ class TaskController extends Controller
 {
     public function index(): View
     {
-        $tasks = [
-            ['id' => 1, 'title' => 'Learn Laravel Routing', 'status' => 'Completed'],
-            ['id' => 2, 'title' => 'Understand Controllers', 'status' => 'In Progress'],
-            ['id' => 3, 'title' => 'Learn Blade Templates', 'status' => 'Pending'],
-            ['id' => 4, 'title' => 'Create a Database Migration', 'status' => 'Pending'],
-            ['id' => 5, 'title' => 'Practice Eloquent Models', 'status' => 'Pending'],
-        ];
+        $tasks = Task::query()->latest()->orderByDesc('id')->get();
 
         return view('tasks.index', compact('tasks'));
     }
