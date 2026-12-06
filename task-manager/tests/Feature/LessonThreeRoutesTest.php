@@ -11,14 +11,12 @@ class LessonThreeRoutesTest extends TestCase
     #[TestWith(['GET', '/hello', 'Hello from Laravel!'])]
     #[TestWith(['GET', '/about', 'About Our Application'])]
     #[TestWith(['GET', '/contact', 'Contact Us'])]
-    #[TestWith(['GET', '/tasks', 'All Tasks'])]
-    #[TestWith(['GET', '/tasks/create', 'Create New Task'])]
-    #[TestWith(['GET', '/tasks/5', 'Viewing Task ID: 5'])]
+    #[TestWith(['GET', '/tasks/5', 'Viewing task ID: 5'])]
+    #[TestWith(['GET', '/search?keyword=PHP', 'Searching for: PHP'])]
     #[TestWith(['GET', '/task/5', 'Task ID: 5'])]
     #[TestWith(['GET', '/users/10/posts/25', 'User ID: 10, Post ID: 25'])]
     #[TestWith(['GET', '/welcome', 'Welcome, Guest!'])]
     #[TestWith(['GET', '/welcome/John', 'Welcome, John!'])]
-    #[TestWith(['POST', '/tasks', 'Task submitted successfully'])]
     #[TestWith(['PUT', '/tasks/5', 'Updating task ID: 5'])]
     #[TestWith(['PATCH', '/tasks/5', 'Updating task status: 5'])]
     #[TestWith(['DELETE', '/tasks/5', 'Deleting task ID: 5'])]
@@ -30,6 +28,32 @@ class LessonThreeRoutesTest extends TestCase
     public function test_task_detail_rejects_a_non_numeric_id(): void
     {
         $this->get('/tasks/abc')->assertNotFound();
+    }
+
+    public function test_task_list_displays_five_sample_tasks(): void
+    {
+        $this->get('/tasks')
+            ->assertOk()
+            ->assertViewIs('tasks.index')
+            ->assertViewHas('tasks', fn (array $tasks): bool => count($tasks) === 5)
+            ->assertSee('Learn Laravel Routing')
+            ->assertSee(route('tasks.show', 5));
+    }
+
+    public function test_create_form_posts_to_the_named_task_route(): void
+    {
+        $this->get('/tasks/create')
+            ->assertOk()
+            ->assertSee('action="'.route('tasks.store').'"', false)
+            ->assertSee('name="_token"', false);
+    }
+
+    public function test_task_submission_echoes_the_title_as_plain_text(): void
+    {
+        $this->post('/tasks', ['title' => 'Learn Laravel'])
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+            ->assertContent('Task submitted: Learn Laravel');
     }
 
     public function test_task_links_render_the_named_route_urls(): void

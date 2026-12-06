@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TaskController;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 
@@ -35,22 +36,13 @@ Route::get('/task/{id}', function (string $id): string {
 
 Route::view('/task-links', 'task-links');
 
+Route::get('/search', [TaskController::class, 'search'])->name('tasks.search');
+
 Route::prefix('tasks')->name('tasks.')->group(function (): void {
-    Route::get('/', function (): string {
-        return 'All Tasks';
-    })->name('index');
-
-    Route::get('/create', function (): string {
-        return 'Create New Task';
-    })->name('create');
-
-    Route::get('/{id}', function (string $id): string {
-        return "Viewing Task ID: $id";
-    })->whereNumber('id')->name('show');
-
-    Route::post('/', function (): string {
-        return 'Task submitted successfully';
-    })->name('store');
+    Route::get('/', [TaskController::class, 'index'])->name('index');
+    Route::get('/create', [TaskController::class, 'create'])->name('create');
+    Route::get('/{id}', [TaskController::class, 'show'])->whereNumber('id')->name('show');
+    Route::post('/', [TaskController::class, 'store'])->name('store');
 
     Route::put('/{id}', function (string $id): string {
         return "Updating task ID: $id";
