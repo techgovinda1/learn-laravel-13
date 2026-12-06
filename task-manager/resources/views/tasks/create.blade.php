@@ -1,13 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Create Task</title>
-</head>
-<body>
-    <h1>Create a New Task</h1>
+@extends('layouts.app')
 
-    <form action="{{ route('tasks.store') }}" method="POST">
+@section('title', 'Create Task')
+
+@section('content')
+    <h2>Create a New Task</h2>
+
+    <form class="task-form" action="{{ route('tasks.store') }}" method="POST">
         @csrf
 
         <label for="title">Task Title</label>
@@ -16,5 +14,4 @@
     </form>
 
     <a href="{{ route('tasks.index') }}">Back to Tasks</a>
-</body>
-</html>
+@endsection
