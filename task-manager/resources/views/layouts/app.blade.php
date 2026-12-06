@@ -11,8 +11,19 @@
         <div class="container">
             <h1>Task Management System</h1>
             <nav aria-label="Main navigation">
-                <a href="{{ route('tasks.index') }}" @if (request()->routeIs('tasks.index')) aria-current="page" @endif>Tasks</a>
-                <a href="{{ route('tasks.create') }}" @if (request()->routeIs('tasks.create')) aria-current="page" @endif>Create Task</a>
+                @auth
+                    <a href="{{ route('dashboard') }}">Dashboard</a>
+                    <a href="{{ route('tasks.index') }}" @if (request()->routeIs('tasks.index')) aria-current="page" @endif>Tasks</a>
+                    <a href="{{ route('tasks.create') }}" @if (request()->routeIs('tasks.create')) aria-current="page" @endif>Create Task</a>
+                    <a href="{{ route('profile') }}">Profile</a>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit">Log Out</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}">Log In</a>
+                    <a href="{{ route('register') }}">Register</a>
+                @endauth
             </nav>
         </div>
     </header>

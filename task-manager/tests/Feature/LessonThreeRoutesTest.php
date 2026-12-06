@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
@@ -10,6 +11,13 @@ use Tests\TestCase;
 class LessonThreeRoutesTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     #[TestWith(['GET', '/', 'Task Management System'])]
     #[TestWith(['GET', '/hello', 'Hello from Laravel!'])]
