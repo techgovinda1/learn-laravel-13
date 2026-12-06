@@ -83,9 +83,39 @@ class LessonThreeRoutesTest extends TestCase
         $this->from(route('tasks.create'))
             ->post(route('tasks.store'), ['status' => 'Unknown', 'priority' => 'Normal'])
             ->assertRedirectToRoute('tasks.create')
-            ->assertSessionHasErrors(['title', 'status']);
+            ->assertSessionHasErrors([
+                'title' => 'Please enter a task title.',
+                'status' => 'Please select a valid task status.',
+            ]);
 
         $this->assertDatabaseCount('tasks', 0);
+    }
+
+    public function test_invalid_edit_preserves_submitted_input_and_existing_task(): void
+    {
+        $task = Task::factory()->create(['title' => 'Original title']);
+        $editUrl = route('tasks.edit', $task);
+
+        $this->from($editUrl)->put(route('tasks.update', $task), [
+            'title' => 'Draft title',
+            'status' => 'Completed',
+            'priority' => 'Urgent',
+            'due_date' => '2026-02-30',
+        ])->assertRedirect($editUrl)
+            ->assertSessionHasErrors(['priority', 'due_date'])
+            ->assertSessionHasInput('title', 'Draft title');
+
+        $this->get($editUrl)
+            ->assertOk()
+            ->assertSee('role="alert"', false)
+            ->assertSee('value="Draft title"', false)
+            ->assertSee('Please select a valid task priority.');
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'title' => 'Original title',
+            'status' => 'Pending',
+        ]);
     }
 
     public function test_task_links_render_the_named_route_urls(): void

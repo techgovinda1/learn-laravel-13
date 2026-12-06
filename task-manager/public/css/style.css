@@ -96,6 +96,22 @@ input, select, textarea {
     color: #922327;
 }
 
+.error-summary {
+    padding: .75rem 1rem;
+    border: 1px solid #922327;
+    border-radius: .25rem;
+    background: #fff3f3;
+    color: #922327;
+}
+
+.error-summary p {
+    margin-top: 0;
+}
+
+.error-summary ul {
+    margin-bottom: 0;
+}
+
 .delete-form {
     margin-block: 1rem;
 }

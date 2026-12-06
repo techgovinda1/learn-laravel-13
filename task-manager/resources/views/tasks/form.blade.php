@@ -4,6 +4,17 @@
     $dueDate = old('due_date', $task?->due_date);
 @endphp
 
+@if ($errors->any())
+    <div class="error-summary" role="alert">
+        <p>Please correct the following errors:</p>
+        <ul>
+            @foreach ($errors->all() as $message)
+                <li>{{ $message }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 <label for="title">Task Title</label>
 <input type="text" id="title" name="title" value="{{ is_string($title) ? $title : '' }}" required maxlength="255">
 @error('title')
