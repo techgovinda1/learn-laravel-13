@@ -7,10 +7,8 @@
 
     <form class="task-form" action="{{ route('tasks.store') }}" method="POST">
         @csrf
-
-        <label for="title">Task Title</label>
-        <input type="text" id="title" name="title" required>
-        <button type="submit">Submit Task</button>
+        @include('tasks.form', ['task' => null])
+        <button type="submit">Create Task</button>
     </form>
 
     <a href="{{ route('tasks.index') }}">Back to Tasks</a>

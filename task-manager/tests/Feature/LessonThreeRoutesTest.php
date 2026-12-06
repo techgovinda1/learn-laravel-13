@@ -15,15 +15,11 @@ class LessonThreeRoutesTest extends TestCase
     #[TestWith(['GET', '/hello', 'Hello from Laravel!'])]
     #[TestWith(['GET', '/about', 'About Our Application'])]
     #[TestWith(['GET', '/contact', 'Contact Us'])]
-    #[TestWith(['GET', '/tasks/5', 'Viewing task ID: 5'])]
     #[TestWith(['GET', '/search?keyword=PHP', 'Searching for: PHP'])]
     #[TestWith(['GET', '/task/5', 'Task ID: 5'])]
     #[TestWith(['GET', '/users/10/posts/25', 'User ID: 10, Post ID: 25'])]
     #[TestWith(['GET', '/welcome', 'Welcome, Guest!'])]
     #[TestWith(['GET', '/welcome/John', 'Welcome, John!'])]
-    #[TestWith(['PUT', '/tasks/5', 'Updating task ID: 5'])]
-    #[TestWith(['PATCH', '/tasks/5', 'Updating task status: 5'])]
-    #[TestWith(['DELETE', '/tasks/5', 'Deleting task ID: 5'])]
     public function test_lesson_routes_return_the_expected_response(string $method, string $path, string $expected): void
     {
         $this->call($method, $path)->assertOk()->assertContent($expected);
@@ -54,12 +50,42 @@ class LessonThreeRoutesTest extends TestCase
             ->assertSee('name="_token"', false);
     }
 
-    public function test_task_submission_echoes_the_title_as_plain_text(): void
+    public function test_task_can_be_created_viewed_updated_and_deleted(): void
     {
-        $this->post('/tasks', ['title' => 'Learn Laravel'])
-            ->assertOk()
-            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
-            ->assertContent('Task submitted: Learn Laravel');
+        $this->post(route('tasks.store'), [
+            'title' => 'Learn Laravel',
+            'status' => 'Pending',
+            'priority' => 'Normal',
+        ])->assertRedirectToRoute('tasks.index')->assertSessionHas('success', 'Task created.');
+
+        $task = Task::where('title', 'Learn Laravel')->firstOrFail();
+        $this->get(route('tasks.show', $task))->assertOk()->assertSee($task->title);
+        $this->get(route('tasks.edit', $task))->assertOk()->assertSee($task->title);
+
+        $this->put(route('tasks.update', $task), [
+            'title' => $task->title,
+            'status' => 'Completed',
+            'priority' => 'High',
+        ])->assertRedirectToRoute('tasks.index')->assertSessionHas('success', 'Task updated.');
+
+        $this->assertDatabaseHas('tasks', ['id' => $task->id, 'status' => 'Completed', 'priority' => 'High']);
+
+        $this->delete(route('tasks.destroy', $task))
+            ->assertRedirectToRoute('tasks.index')
+            ->assertSessionHas('success', 'Task deleted.');
+
+        $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
+        $this->get(route('tasks.show', $task))->assertNotFound();
+    }
+
+    public function test_invalid_task_input_does_not_create_a_record(): void
+    {
+        $this->from(route('tasks.create'))
+            ->post(route('tasks.store'), ['status' => 'Unknown', 'priority' => 'Normal'])
+            ->assertRedirectToRoute('tasks.create')
+            ->assertSessionHasErrors(['title', 'status']);
+
+        $this->assertDatabaseCount('tasks', 0);
     }
 
     public function test_task_links_render_the_named_route_urls(): void

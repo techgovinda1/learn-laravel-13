@@ -5,6 +5,10 @@
 @section('content')
     <h2>My Tasks</h2>
 
+    @if (session('success'))
+        <p role="status" class="status status-completed">{{ session('success') }}</p>
+    @endif
+
     <div class="task-grid">
         @forelse ($tasks as $task)
             <x-task-card

@@ -38,21 +38,5 @@ Route::view('/task-links', 'task-links');
 
 Route::get('/search', [TaskController::class, 'search'])->name('tasks.search');
 
-Route::prefix('tasks')->name('tasks.')->group(function (): void {
-    Route::get('/', [TaskController::class, 'index'])->name('index');
-    Route::get('/create', [TaskController::class, 'create'])->name('create');
-    Route::get('/{id}', [TaskController::class, 'show'])->whereNumber('id')->name('show');
-    Route::post('/', [TaskController::class, 'store'])->name('store');
-
-    Route::put('/{id}', function (string $id): string {
-        return "Updating task ID: $id";
-    })->whereNumber('id')->name('replace');
-
-    Route::patch('/{id}', function (string $id): string {
-        return "Updating task status: $id";
-    })->whereNumber('id')->name('update');
-
-    Route::delete('/{id}', function (string $id): string {
-        return "Deleting task ID: $id";
-    })->whereNumber('id')->name('destroy');
-});
+Route::pattern('task', '[0-9]+');
+Route::resource('tasks', TaskController::class);

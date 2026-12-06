@@ -81,15 +81,23 @@ nav a[aria-current="page"] {
     margin-bottom: 1rem;
 }
 
-input, button {
+input, select, textarea, button {
     padding: .5rem .75rem;
     border: 1px solid #6c7b90;
     border-radius: .25rem;
     font: inherit;
 }
 
-input {
+input, select, textarea {
     min-width: 0;
+}
+
+.field-error {
+    color: #922327;
+}
+
+.delete-form {
+    margin-block: 1rem;
 }
 
 button {

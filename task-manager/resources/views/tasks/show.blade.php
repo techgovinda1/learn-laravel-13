@@ -1,0 +1,26 @@
+@extends('layouts.app')
+
+@section('title', 'Task Details')
+
+@section('content')
+    <h2>{{ $task->title }}</h2>
+
+    <dl>
+        <dt>Description</dt>
+        <dd>{{ $task->description ?? 'Not specified' }}</dd>
+        <dt>Status</dt>
+        <dd>{{ $task->status }}</dd>
+        <dt>Priority</dt>
+        <dd>{{ $task->priority }}</dd>
+        <dt>Due Date</dt>
+        <dd>{{ $task->due_date ?? 'Not specified' }}</dd>
+    </dl>
+
+    <a href="{{ route('tasks.edit', $task) }}">Edit Task</a>
+    <form class="delete-form" action="{{ route('tasks.destroy', $task) }}" method="POST">
+        @csrf
+        @method('DELETE')
+        <button type="submit">Delete Task</button>
+    </form>
+    <a href="{{ route('tasks.index') }}">Back to Tasks</a>
+@endsection
