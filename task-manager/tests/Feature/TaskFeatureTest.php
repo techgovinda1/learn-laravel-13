@@ -12,6 +12,35 @@ class TaskFeatureTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_combined_filters_scope_results_and_survive_pagination(): void
+    {
+        $member = User::factory()->create();
+        $tag = Tag::factory()->create(['name' => 'Urgent']);
+        $matching = Task::factory()->for($member)->hasAttached($tag)->count(11)->create([
+            'title' => 'Quarterly report',
+            'status' => 'Pending',
+        ]);
+
+        Task::factory()->hasAttached($tag)->create(['title' => 'Another account report']);
+        Task::factory()->for($member)->hasAttached($tag)->create(['title' => 'Completed report', 'status' => 'Completed']);
+        Task::factory()->for($member)->create(['title' => 'Untagged report']);
+        Task::factory()->for($member)->hasAttached($tag)->create(['title' => 'Office inventory']);
+
+        $filters = ['q' => 'report', 'status' => 'Pending', 'tag' => $tag->id];
+        $first = $this->actingAs($member)->get(route('tasks.index', $filters))
+            ->assertOk()
+            ->assertSee('Tags: Urgent')
+            ->assertSee('rel="next"', false);
+
+        $page = $first->viewData('tasks');
+        $this->assertSame(11, $page->total());
+        $this->assertSame($matching->pluck('id')->reverse()->take(10)->values()->all(), $page->pluck('id')->all());
+        $this->assertSame(route('tasks.index', $filters + ['page' => 2]), $page->nextPageUrl());
+
+        $second = $this->get($page->nextPageUrl())->assertOk();
+        $this->assertSame([$matching->first()->id], $second->viewData('tasks')->pluck('id')->all());
+    }
+
     public function test_owner_can_change_and_clear_shared_tags(): void
     {
         $owner = User::factory()->create();

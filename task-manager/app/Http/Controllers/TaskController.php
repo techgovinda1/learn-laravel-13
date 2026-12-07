@@ -12,14 +12,47 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class TaskController extends Controller
 {
     public function index(Request $request): View
     {
-        $tasks = $request->user()->tasks()->latest()->orderByDesc('id')->get();
+        $statuses = ['Pending', 'In Progress', 'Completed'];
+        $validator = Validator::make($request->query(), [
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in($statuses)],
+            'tag' => ['nullable', 'integer', 'min:1'],
+        ]);
 
-        return view('tasks.index', compact('tasks'));
+        if ($validator->fails()) {
+            throw (new ValidationException($validator))->redirectTo(route('tasks.index'));
+        }
+
+        $filters = $validator->validated();
+        $search = trim($filters['q'] ?? '');
+        $status = $filters['status'] ?? null;
+        $tagId = $filters['tag'] ?? null;
+        $query = $request->user()->tasks()->with('tags');
+
+        if ($search !== '') {
+            $query->where('title', 'like', '%'.$search.'%');
+        }
+
+        if ($status !== null) {
+            $query->where('status', $status);
+        }
+
+        if ($tagId !== null) {
+            $query->whereHas('tags', fn ($tags) => $tags->whereKey($tagId));
+        }
+
+        $tasks = $query->latest()->orderByDesc('id')->paginate(10)->withQueryString();
+        $tags = Tag::query()->orderBy('name')->get();
+
+        return view('tasks.index', compact('tasks', 'tags', 'statuses', 'search', 'status', 'tagId'));
     }
 
     public function show(Task $task): View
