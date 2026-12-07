@@ -5,11 +5,11 @@ By the end of the week, you should be able to trace a Laravel request, explain h
 | Day | Topic | Practice outcome |
 | --- | --- | --- |
 | [1](day-01-php-oop.md) | Interfaces, abstract classes, and traits | Swap notification implementations without modifying the service that uses them |
-| 2 | Closures, static calls, and Composer PSR-4 | Predict closure output and load a namespaced class through Composer |
-| 3 | Laravel’s request lifecycle | Trace a request through `public/index.php`, application bootstrap, the HTTP kernel, middleware, routing, and the response |
-| 4 | Project folders, config, and Artisan | Scaffold `workspace-manager`, inspect its folders, and use Artisan to locate its routes |
-| 5 | Closure routes and invokable controllers | Return the same Hello Workspace response using both route styles |
-| 6 | Review and milestone | Demonstrate the route and explain its lifecycle without reading your notes |
+| [2](day-02-closures-static-calls-and-psr-4.md) | Closures, static calls, and Composer PSR-4 | Predict closure output and load a namespaced class through Composer |
+| [3](day-03-laravel-request-lifecycle.md) | Laravel's request lifecycle | Trace a request through `public/index.php`, application bootstrap, the HTTP kernel, middleware, routing, and the response |
+| [4](day-04-project-folders-config-and-artisan.md) | Project folders, config, and Artisan | Scaffold `workspace-manager`, inspect its folders, and use Artisan to locate its routes |
+| [5](day-05-closure-routes-and-invokable-controllers.md) | Closure routes and invokable controllers | Return the same Hello Workspace response using both route styles |
+| [6](day-06-review-and-milestone.md) | Review and milestone | Demonstrate the route and explain its lifecycle without reading your notes |
 
 ## Milestone checklist
 
