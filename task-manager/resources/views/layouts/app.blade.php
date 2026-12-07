@@ -16,9 +16,9 @@
                     <a href="{{ route('tasks.index') }}" @if (request()->routeIs('tasks.index')) aria-current="page" @endif>Tasks</a>
                     <a href="{{ route('tasks.create') }}" @if (request()->routeIs('tasks.create')) aria-current="page" @endif>Create Task</a>
                     <a href="{{ route('profile') }}">Profile</a>
-                    @if (auth()->user()->isAdmin())
+                    @can('access-admin')
                         <a href="{{ route('admin.dashboard') }}">Admin</a>
-                    @endif
+                    @endcan
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit">Log Out</button>

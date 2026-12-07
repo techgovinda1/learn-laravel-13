@@ -18,11 +18,15 @@
         <dd>{{ $task->due_date ?? 'Not specified' }}</dd>
     </dl>
 
-    <a href="{{ route('tasks.edit', $task) }}">Edit Task</a>
-    <form class="delete-form" action="{{ route('tasks.destroy', $task) }}" method="POST">
-        @csrf
-        @method('DELETE')
-        <button type="submit">Delete Task</button>
-    </form>
+    @can('update', $task)
+        <a href="{{ route('tasks.edit', $task) }}">Edit Task</a>
+    @endcan
+    @can('delete', $task)
+        <form class="delete-form" action="{{ route('tasks.destroy', $task) }}" method="POST">
+            @csrf
+            @method('DELETE')
+            <button type="submit">Delete Task</button>
+        </form>
+    @endcan
     <a href="{{ route('tasks.index') }}">Back to Tasks</a>
 @endsection

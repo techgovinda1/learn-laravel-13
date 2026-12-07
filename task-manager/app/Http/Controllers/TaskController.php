@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
 {
@@ -20,6 +21,8 @@ class TaskController extends Controller
 
     public function show(Task $task): View
     {
+        Gate::authorize('view', $task);
+
         return view('tasks.show', compact('task'));
     }
 
@@ -37,6 +40,8 @@ class TaskController extends Controller
 
     public function edit(Task $task): View
     {
+        Gate::authorize('update', $task);
+
         return view('tasks.edit', compact('task'));
     }
 
@@ -49,6 +54,8 @@ class TaskController extends Controller
 
     public function destroy(Task $task): RedirectResponse
     {
+        Gate::authorize('delete', $task);
+
         $task->delete();
 
         return redirect()->route('tasks.index')->with('success', 'Task deleted.');

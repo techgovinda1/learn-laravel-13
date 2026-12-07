@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use App\Models\Task;
-use Illuminate\Support\Facades\Route;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,11 +21,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Route::bind('task', function (string $id): Task {
-            $user = request()->user();
-            abort_if($user === null, 404);
-
-            return $user->tasks()->findOrFail($id);
-        });
+        Gate::define('access-admin', fn (User $user): bool => $user->isAdmin());
     }
 }

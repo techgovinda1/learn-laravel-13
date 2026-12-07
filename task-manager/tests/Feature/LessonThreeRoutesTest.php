@@ -131,10 +131,10 @@ class LessonThreeRoutesTest extends TestCase
     {
         $foreignTask = Task::factory()->create(['title' => 'Another user private task']);
         $this->get(route('tasks.index'))->assertOk()->assertDontSee($foreignTask->title);
-        $this->get(route('tasks.show', $foreignTask))->assertNotFound();
-        $this->get(route('tasks.edit', $foreignTask))->assertNotFound();
-        $this->put(route('tasks.update', $foreignTask))->assertNotFound();
-        $this->delete(route('tasks.destroy', $foreignTask))->assertNotFound();
+        $this->get(route('tasks.show', $foreignTask))->assertForbidden();
+        $this->get(route('tasks.edit', $foreignTask))->assertForbidden();
+        $this->put(route('tasks.update', $foreignTask))->assertForbidden();
+        $this->delete(route('tasks.destroy', $foreignTask))->assertForbidden();
 
         $this->assertDatabaseHas('tasks', ['id' => $foreignTask->id, 'title' => $foreignTask->title]);
     }

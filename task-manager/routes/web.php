@@ -55,7 +55,7 @@ Route::middleware('auth')->group(function (): void {
     Route::resource('tasks', TaskController::class);
 });
 
-Route::middleware(['auth', 'admin'])
+Route::middleware(['auth', 'can:access-admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function (): void {
