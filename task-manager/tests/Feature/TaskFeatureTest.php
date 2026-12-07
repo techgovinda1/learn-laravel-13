@@ -2,15 +2,52 @@
 
 namespace Tests\Feature;
 
+use App\Events\TaskCompleted;
+use App\Listeners\SendTaskCompletedNotification;
 use App\Models\Tag;
 use App\Models\Task;
 use App\Models\User;
+use App\Notifications\TaskCompletedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class TaskFeatureTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_completion_dispatches_once_even_when_the_title_is_edited_later(): void
+    {
+        $owner = User::factory()->create();
+        $task = Task::factory()->for($owner)->create(['title' => 'Weekly report']);
+        Event::fake([TaskCompleted::class]);
+
+        $fields = ['title' => $task->title, 'status' => 'Completed', 'priority' => 'Normal'];
+        $this->actingAs($owner)->put(route('tasks.update', $task), $fields)->assertRedirectToRoute('tasks.index');
+
+        Event::assertDispatched(TaskCompleted::class, function (TaskCompleted $event) use ($task, $owner): bool {
+            return $event->taskId === $task->id && $event->ownerId === $owner->id && $event->title === 'Weekly report';
+        });
+
+        $this->put(route('tasks.update', $task), array_replace($fields, ['title' => 'Revised report']))
+            ->assertRedirectToRoute('tasks.index');
+
+        Event::assertDispatchedTimes(TaskCompleted::class, 1);
+    }
+
+    public function test_completion_listener_sends_a_database_notification_to_the_owner(): void
+    {
+        $owner = User::factory()->create();
+        $task = Task::factory()->for($owner)->create();
+        Notification::fake();
+
+        (new SendTaskCompletedNotification)->handle(new TaskCompleted($task->id, $owner->id, $task->title));
+
+        Notification::assertSentTo($owner, TaskCompletedNotification::class, function (TaskCompletedNotification $notification, array $channels) use ($task): bool {
+            return $channels === ['database'] && $notification->taskId === $task->id && $notification->title === $task->title;
+        });
+    }
 
     public function test_combined_filters_scope_results_and_survive_pagination(): void
     {

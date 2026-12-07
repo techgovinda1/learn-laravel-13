@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\TaskCompleted;
 use App\Http\Requests\StoreTaskRequest;
 use App\Models\Tag;
 use App\Models\Task;
@@ -92,8 +93,14 @@ class TaskController extends Controller
 
         DB::transaction(function () use ($task, $validated): void {
             $lockedTask = Task::query()->lockForUpdate()->findOrFail($task->id);
+            $wasCompleted = $lockedTask->status === 'Completed';
+
             $lockedTask->update(Arr::except($validated, ['tag_ids']));
             $lockedTask->tags()->sync($validated['tag_ids'] ?? []);
+
+            if (! $wasCompleted && $lockedTask->status === 'Completed' && $lockedTask->user_id !== null) {
+                event(new TaskCompleted($lockedTask->id, $lockedTask->user_id, $lockedTask->title));
+            }
         });
 
         return redirect()->route('tasks.index')->with('success', 'Task updated.');
