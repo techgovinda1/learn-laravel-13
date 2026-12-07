@@ -11,7 +11,7 @@ Each week has five build days and one review day. Allow 60–90 minutes per sess
 | Week | Focus | Milestone |
 | --- | --- | --- |
 | [1](week-01-foundations/README.md) | PHP OOP, Composer, and Laravel architecture | Trace a Hello Workspace request from the entry point to the response |
-| 2 | Routing, controllers, Form Requests, responses, and Blade | Build project CRUD with validation and reusable Blade components |
+| [2](week-02-http-and-blade/README.md) | Routing, controllers, Form Requests, responses, and Blade | Build project CRUD with validation and reusable Blade components |
 | 3 | Migrations, Eloquent, and relationships | Model workspaces, projects, tasks, and comments, then measure an eager-loading improvement |
 | 4 | Authentication, sessions, middleware, and authorization | Verify workspace access as a guest, a member, and a signed-in non-member |
 | 5 | Versioned APIs, Sanctum, service container, and providers | Serve authorized project and task resources and inject a task notification service |
