@@ -105,7 +105,7 @@ class LessonThreeRoutesTest extends TestCase
         $task = Task::factory()->for(auth()->user())->create(['title' => 'Original title']);
         $editUrl = route('tasks.edit', $task);
 
-        $this->from($editUrl)->put(route('tasks.update', $task), [
+        $response = $this->from($editUrl)->put(route('tasks.update', $task), [
             'title' => 'Draft title',
             'status' => 'Completed',
             'priority' => 'Urgent',
@@ -114,7 +114,10 @@ class LessonThreeRoutesTest extends TestCase
             ->assertSessionHasErrors(['priority', 'due_date'])
             ->assertSessionHasInput('title', 'Draft title');
 
-        $this->get($editUrl)
+        $sessionCookie = $response->getCookie(config('session.cookie'), decrypt: false);
+
+        $this->withUnencryptedCookie($sessionCookie->getName(), $sessionCookie->getValue())
+            ->get($editUrl)
             ->assertOk()
             ->assertSee('role="alert"', false)
             ->assertSee('value="Draft title"', false)
