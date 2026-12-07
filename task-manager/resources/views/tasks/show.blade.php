@@ -16,6 +16,8 @@
         <dd>{{ $task->priority }}</dd>
         <dt>Due Date</dt>
         <dd>{{ $task->due_date ?? 'Not specified' }}</dd>
+        <dt>Tags</dt>
+        <dd>{{ $task->tags->pluck('name')->sort()->implode(', ') ?: 'None' }}</dd>
     </dl>
 
     @can('update', $task)

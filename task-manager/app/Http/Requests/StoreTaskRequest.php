@@ -26,13 +26,20 @@ class StoreTaskRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'status' => ['required', Rule::in(['Pending', 'In Progress', 'Completed'])],
             'priority' => ['required', Rule::in(['Low', 'Normal', 'High'])],
             'due_date' => ['nullable', 'date_format:Y-m-d'],
         ];
+
+        if ($this->route('task') instanceof Task) {
+            $rules['tag_ids'] = ['sometimes', 'array'];
+            $rules['tag_ids.*'] = ['bail', 'required', 'integer', 'distinct', 'exists:tags,id'];
+        }
+
+        return $rules;
     }
 
     /** @return array<string, string> */

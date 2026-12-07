@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTaskRequest;
+use App\Models\Tag;
 use App\Models\Task;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
@@ -22,6 +25,8 @@ class TaskController extends Controller
     public function show(Task $task): View
     {
         Gate::authorize('view', $task);
+
+        $task->load('tags');
 
         return view('tasks.show', compact('task'));
     }
@@ -42,12 +47,21 @@ class TaskController extends Controller
     {
         Gate::authorize('update', $task);
 
-        return view('tasks.edit', compact('task'));
+        $tags = Tag::query()->orderBy('name')->get();
+        $selectedTagIds = $task->tags()->pluck('tags.id')->all();
+
+        return view('tasks.edit', compact('task', 'tags', 'selectedTagIds'));
     }
 
     public function update(StoreTaskRequest $request, Task $task): RedirectResponse
     {
-        $task->update($request->validated());
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($task, $validated): void {
+            $lockedTask = Task::query()->lockForUpdate()->findOrFail($task->id);
+            $lockedTask->update(Arr::except($validated, ['tag_ids']));
+            $lockedTask->tags()->sync($validated['tag_ids'] ?? []);
+        });
 
         return redirect()->route('tasks.index')->with('success', 'Task updated.');
     }
