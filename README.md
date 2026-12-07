@@ -9,6 +9,7 @@ This repository is my hands-on workspace for exploring Laravel concepts, buildin
 | Project | Description |
 |---|---|
 | [`project-my-notes`](./project-my-notes) | A notes management application demonstrating authentication, CRUD operations, Eloquent ORM, Blade, and authorization policies. |
+| [`task-manager`](./task-manager) | A personal task management app with user authentication, task ownership, shared tags, search and filters, queued notifications, and PHPUnit tests. |
 | `lessons` | Practical exercises and examples while learning Laravel concepts. |
 | `project-second` | Another standalone Laravel application for practice. |
 
