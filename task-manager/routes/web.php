@@ -54,3 +54,11 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/search', [TaskController::class, 'search'])->name('tasks.search');
     Route::resource('tasks', TaskController::class);
 });
+
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function (): void {
+        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+        Route::get('/reports', fn (): string => 'Admin reports')->name('reports');
+    });
